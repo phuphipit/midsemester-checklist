@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midsemester revision checklist</title>
+<style>
+  :root{
+    --ink:#233B3C;
+    --ink-soft:#5A6E6C;
+    --paper:#F6F4EE;
+    --card:#FFFFFF;
+    --line: #DEDACB;
+    --accent:#B5622F;
+    --accent-soft:#F1E1D2;
+    --done:#5C7A5A;
+    --done-soft:#E4EBE1;
+    --stamp:#B5622F;
+    font-family: 'Iowan Old Style','Georgia',serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Avenir Next','Segoe UI',sans-serif;
+    padding: 32px 16px 80px;
+  }
+  .wrap{max-width:880px;margin:0 auto;}
+
+  .banner{
+    width:100%;max-height:220px;object-fit:cover;border-radius:14px;
+    margin-bottom:18px;display:none;border:1px solid var(--line);
+  }
+  .banner.show{display:block;}
+
+  header{margin-bottom:20px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin:0 0 6px;
+  }
+  h1{
+    font-family:'Iowan Old Style','Georgia',serif;
+    font-size:34px;font-weight:600;margin:0 0 6px;line-height:1.15;
+  }
+  .subtitle{
+    color:var(--ink-soft);font-size:15px;margin:0 0 4px;max-width:560px;
+    line-height:1.5;
+  }
+  .subtitle-edit{
+    width:100%;max-width:560px;color:var(--ink-soft);font-size:14px;
+    font-family:inherit;border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;background:var(--card);resize:vertical;min-height:52px;
+    display:none;
+  }
+
+  .header-tools{display:none;gap:8px;margin:10px 0 6px;flex-wrap:wrap;}
+  .header-tools label.file-btn{
+    font-size:12px;font-weight:600;padding:7px 12px;border:1px solid var(--line);
+    border-radius:7px;background:var(--card);cursor:pointer;
+  }
+  .header-tools input[type=file]{display:none;}
+  .header-tools button{font-size:12px;padding:7px 12px;}
+
+  .exam-links{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 24px;}
+  .exam-link{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:9px;
+    padding:10px 14px;font-size:13.5px;font-weight:600;color:var(--ink);
+    text-decoration:none;
+  }
+  .exam-link:hover{border-color:var(--accent);color:var(--accent);}
+  .exam-link .arrow{font-size:12px;color:var(--accent);}
+  .exam-link-edit{
+    background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:220px;
+  }
+  .exam-link-edit input{
+    font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);
+    border-radius:6px;background:var(--paper);color:var(--ink);
+  }
+  .exam-link-edit .row2{display:flex;gap:6px;align-items:center;}
+  .exam-link-edit .rm{background:none;border:none;color:#B26B5C;font-size:14px;cursor:pointer;padding:2px 6px;}
+  .add-link-btn{align-self:flex-start;}
+
+  .theme-panel{
+    display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:20px;gap:14px;flex-wrap:wrap;align-items:center;
+  }
+  .theme-panel .swatch-group{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-soft);font-weight:600;}
+  .theme-panel input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0;cursor:pointer;background:none;}
+  .theme-panel button{font-size:12px;padding:6px 10px;}
+
+  .toolbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  button{
+    font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border-radius:7px;padding:9px 14px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);transition:.15s;
+  }
+  button:hover{border-color:var(--accent);}
+  button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  button.primary:hover{opacity:.9;}
+  button.danger-ghost{color:#9A4B3E;border-color:#E4C6BB;}
+  .toolbar .status{
+    font-size:12px;color:var(--ink-soft);margin-left:auto;
+  }
+
+  .overall{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin-bottom:26px;
+    display:flex;align-items:center;gap:18px;
+  }
+  .overall .text{flex:1;}
+  .overall .text b{font-size:15px;display:block;margin-bottom:2px;}
+  .bar-track{
+    height:8px;border-radius:5px;background:var(--accent-soft);
+    overflow:hidden;flex:1;margin-top:8px;
+  }
+  .bar-fill{
+    height:100%;background:var(--accent);border-radius:5px;
+    transition:width .3s ease;
+  }
+
+  .unit{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-bottom:18px;overflow:hidden;
+  }
+  .unit-head{
+    display:flex;align-items:center;gap:14px;padding:16px 20px;
+    cursor:pointer;user-select:none;
+  }
+  .unit-thumb{
+    flex:0 0 auto;width:38px;height:38px;border-radius:8px;object-fit:cover;
+    border:1px solid var(--line);display:none;
+  }
+  .unit-thumb.show{display:block;}
+  .seal{
+    flex:0 0 auto;width:38px;height:38px;border-radius:50%;
+    border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:700;color:var(--ink-soft);
+    transition:.2s;
+  }
+  .seal.complete{
+    border-color:var(--stamp);color:var(--stamp);
+    background:var(--accent-soft);
+    transform:rotate(-8deg);
+  }
+  .unit-title{flex:1;min-width:0;}
+  .unit-title .name{
+    font-family:'Iowan Old Style','Georgia',serif;font-size:19px;font-weight:600;
+  }
+  .unit-title .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .chevron{
+    transition:transform .2s; color:var(--ink-soft); font-size:14px;
+  }
+  .unit.open .chevron{transform:rotate(90deg);}
+
+  .unit-body{
+    display:none;padding:0 20px 20px;
+  }
+  .unit.open .unit-body{display:block;}
+
+  .image-row{display:none;gap:8px;margin:4px 0 14px;flex-wrap:wrap;}
+  .image-row label.file-btn{
+    font-size:12px;font-weight:600;padding:7px 12px;border:1px solid var(--line);
+    border-radius:7px;background:var(--paper);cursor:pointer;
+  }
+  .image-row input[type=file]{display:none;}
+  .image-row button{font-size:12px;padding:7px 12px;}
+
+  .section-image{
+    width:100%;max-height:140px;object-fit:cover;border-radius:10px;
+    margin:2px 0 10px;border:1px solid var(--line);display:none;
+  }
+  .section-image.show{display:block;}
+
+  .section{margin-top:14px;}
+  .section:first-child{margin-top:4px;}
+  .section-label{
+    font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:700;margin-bottom:8px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-label .count{
+    font-weight:400;text-transform:none;letter-spacing:0;
+    background:var(--paper);padding:1px 7px;border-radius:9px;font-size:11px;
+  }
+
+  .item{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:8px 0;border-bottom:1px solid #EFEDE3;
+  }
+  .item:last-child{border-bottom:none;}
+  .item input[type=checkbox]{
+    margin-top:3px;width:16px;height:16px;accent-color:var(--done);
+    cursor:pointer;flex:0 0 auto;
+  }
+  .item label{
+    font-size:14.5px;line-height:1.45;cursor:pointer;flex:1;
+  }
+  .item.checked label{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--done);}
+  .item .edit-text{
+    flex:1;font-size:14.5px;font-family:inherit;border:1px solid var(--line);
+    border-radius:6px;padding:6px 8px;background:var(--paper);color:var(--ink);
+  }
+  .item .rm{
+    flex:0 0 auto;background:none;border:none;color:#B26B5C;font-size:16px;
+    padding:2px 4px;line-height:1;
+  }
+  .item .rm:hover{color:#8A3D2D;}
+
+  .add-row{
+    display:flex;gap:8px;margin-top:8px;
+  }
+  .add-row input{
+    flex:1;font-family:inherit;font-size:14px;padding:8px 10px;
+    border:1px dashed var(--line);border-radius:6px;background:var(--paper);color:var(--ink);
+  }
+  .add-row button{padding:8px 12px;}
+
+  .empty-hint{
+    font-size:13px;color:var(--ink-soft);font-style:italic;padding:6px 0;
+  }
+
+  .edit-unit-name{
+    font-family:'Iowan Old Style','Georgia',serif;font-size:19px;font-weight:600;
+    border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--paper);
+    width:100%;color:var(--ink);
+  }
+
+  .files-section{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);}
+  .file-chip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--paper);
+    border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;
+    text-decoration:none;color:var(--ink);margin:0 6px 6px 0;
+  }
+  .file-chip:hover{border-color:var(--accent);color:var(--accent);}
+  .file-edit-row{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;align-items:center;}
+  .file-edit-row input{
+    font-family:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);
+    border-radius:6px;background:var(--paper);color:var(--ink);
+  }
+  .file-edit-row input.label-in{width:170px;}
+  .file-edit-row input.url-in{flex:1;min-width:160px;}
+  .file-add-row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
+
+  footer{
+    text-align:center;font-size:12px;color:var(--ink-soft);margin-top:34px;
+  }
+  .badge-editmode{
+    display:none;font-size:11px;background:var(--accent);color:#fff;
+    padding:3px 9px;border-radius:20px;font-weight:600;letter-spacing:.03em;
+  }
+  body.editing .badge-editmode{display:inline-block;}
+  body.editing .item label{display:none;}
+  body.editing .item .edit-text{display:block;}
+  body:not(.editing) .item .edit-text{display:none;}
+  body:not(.editing) .item .rm{display:none;}
+  body:not(.editing) .add-row{display:none;}
+  body:not(.editing) .edit-unit-name{display:none;}
+  body.editing .unit-title .name{display:none;}
+  body:not(.editing) .item input[type=checkbox]{display:inline-block;}
+  body.editing .item input[type=checkbox]{display:none;}
+  body.editing .header-tools{display:flex;}
+  body.editing .subtitle{display:none;}
+  body.editing .subtitle-edit{display:block;}
+  body.editing .theme-panel{display:flex;}
+  body.editing .image-row{display:flex;}
+  body.editing .exam-link{display:none;}
+  body:not(.editing) .exam-link-edit{display:none;}
+  body:not(.editing) .add-link-btn{display:none;}
+  body:not(.editing) .file-edit-row{display:none;}
+  body:not(.editing) .file-add-row{display:none;}
+
+  @media (max-width:520px){
+    h1{font-size:27px;}
+    .overall{flex-direction:column;align-items:flex-start;gap:10px;}
+  }
+</style>
+<!-- Firebase (compat SDK — works with plain script tags, no build step needed) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <img class="banner" id="bannerImg" alt="">
+
+  <header>
+    <p class="eyebrow">Midsemester exam prep</p>
+    <h1>Revision checklist</h1>
+    <p class="subtitle" id="subtitleText">Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.</p>
+    <textarea class="subtitle-edit" id="subtitleEdit"></textarea>
+    <div class="header-tools">
+      <label class="file-btn">Upload banner image<input type="file" id="bannerFile" accept="image/*"></label>
+      <button id="bannerUrlBtn">Use image link (recommended)</button>
+      <button id="bannerRemoveBtn" class="danger-ghost">Remove banner</button>
+    </div>
+  </header>
+
+  <div class="exam-links" id="examLinks"></div>
+
+  <div class="theme-panel" id="themePanel">
+    <div class="swatch-group">Accent<input type="color" id="colorAccent"></div>
+    <div class="swatch-group">Background<input type="color" id="colorBg"></div>
+    <div class="swatch-group">Text<input type="color" id="colorInk"></div>
+    <button id="resetTheme">Reset colors</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" id="toggleEdit">Edit content (teacher)</button>
+    <button id="changePinBtn" style="display:none;">Change PIN</button>
+    <button id="addLinkBtn" class="add-link-btn" style="display:none;">+ Add link button</button>
+    <button id="resetProgress">Clear my ticks</button>
+    <span class="badge-editmode">Edit mode — changes are visible to everyone</span>
+    <span class="status" id="statusMsg"></span>
+  </div>
+
+  <div class="overall">
+    <div class="text">
+      <b id="overallText">Loading…</b>
+      <div class="bar-track">
+        <div class="bar-fill" id="overallBar" style="width:0%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="units"></div>
+
+  <button id="addUnitBtn" style="display:none;margin-top:4px;">+ Add unit</button>
+
+  <footer>Tap a unit to expand it. Teachers: use "Edit content" to add revision items, files, links, images and colors — this updates the checklist for everyone.</footer>
+</div>
+
+<script>
+/* ====================================================================
+   FIREBASE CONFIG — replace with YOUR project's config
+   (Firebase console → Project settings → General → Your apps → SDK setup)
+   ==================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyARGJWT5rbGB7rvZe8mySSkGAmk3iu7MRU",
+  authDomain: "midterm-checklist-8cd3e.firebaseapp.com",
+  projectId: "midterm-checklist-8cd3e",
+  storageBucket: "midterm-checklist-8cd3e.firebasestorage.app",
+  messagingSenderId: "585265956392",
+  appId: "1:585265956392:web:b350b100c091d9ed27571d"
+};
+
+firebase.initializeApp(FIREBASE_CONFIG);
+const db = firebase.firestore();
+const auth = firebase.auth();
+let currentUid = null;
+
+function ensureAuth(){
+  return new Promise((resolve, reject) => {
+    auth.onAuthStateChanged(user => {
+      if(user){ currentUid = user.uid; resolve(user.uid); }
+    });
+    auth.signInAnonymously().catch(err => {
+      console.error('Anonymous sign-in failed', err);
+      reject(err);
+    });
+  });
+}
+
+const CONTENT_KEY = 'checklist:content:v2';
+const PROGRESS_KEY = 'checklist:progress:v1';
+const SECTIONS = [
+  {key:'reading', label:'Reading'},
+  {key:'vocab', label:'Vocabulary'},
+  {key:'grammar', label:'Grammar'}
+];
+const DEFAULT_THEME = {accent:'#B5622F', bg:'#F6F4EE', ink:'#233B3C'};
+
+let content = null;
+let progress = {};
+let editing = false;
+let openUnits = new Set();
+
+function uid(){ return 'i' + Math.random().toString(36).slice(2,10); }
+
+function defaultContent(){
+  return {
+    theme: {...DEFAULT_THEME},
+    banner: '',
+    pinHash: '',
+    subtitle: "Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.",
+    examLinks: [
+      {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษหลัก', url:''},
+      {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษอ่านเขียน', url:''}
+    ],
+    units: [
+      mkUnit('Unit 1'),
+      mkUnit('Unit 2'),
+      mkUnit('Unit 3'),
+      mkUnit('Additional content')
+    ]
+  };
+}
+function mkUnit(name){
+  const u = {id: uid(), name, image:'', files:[], sections:{}};
+  SECTIONS.forEach(s => u.sections[s.key] = {items:[], image:'', files:[]});
+  return u;
+}
+function mkSection(){
+  return {items:[], image:'', files:[]};
+}
+
+function migrate(c){
+  if(!c.theme) c.theme = {...DEFAULT_THEME};
+  if(c.banner === undefined) c.banner = '';
+  if(c.pinHash === undefined) c.pinHash = '';
+  if(c.subtitle === undefined) c.subtitle = "Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.";
+  if(!c.examLinks) c.examLinks = [
+    {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษหลัก', url:''},
+    {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษอ่านเขียน', url:''}
+  ];
+  (c.units||[]).forEach(u => {
+    if(u.image === undefined) u.image = '';
+    if(!u.files) u.files = [];
+    SECTIONS.forEach(s => {
+      const sec = u.sections[s.key];
+      if(Array.isArray(sec)){
+        u.sections[s.key] = {items: sec, image:'', files:[]};
+      } else if(!sec){
+        u.sections[s.key] = mkSection();
+      } else {
+        if(!Array.isArray(sec.items)) sec.items = [];
+        if(sec.image === undefined) sec.image = '';
+        if(!sec.files) sec.files = [];
+      }
+    });
+  });
+  return c;
+}
+
+async function loadAll(){
+  try{
+    await ensureAuth();
+  }catch(e){
+    flashStatus('Could not connect — check Firebase setup');
+  }
+  try{
+    const doc = await db.collection('checklist').doc('content').get();
+    content = doc.exists ? migrate(doc.data()) : defaultContent();
+  }catch(e){ console.error(e); content = defaultContent(); }
+  try{
+    const pdoc = currentUid ? await db.collection('progress').doc(currentUid).get() : null;
+    progress = (pdoc && pdoc.exists) ? (pdoc.data().items || {}) : {};
+  }catch(e){ console.error(e); progress = {}; }
+  applyTheme();
+  render();
+}
+
+async function saveContent(){
+  try{
+    await db.collection('checklist').doc('content').set(content);
+    flashStatus('Saved');
+  }catch(e){ console.error(e); flashStatus('Could not save — check your connection'); }
+}
+async function saveProgress(){
+  if(!currentUid) return;
+  try{
+    await db.collection('progress').doc(currentUid).set({items: progress});
+  }catch(e){ console.error(e); }
+}
+let statusTimer;
+function flashStatus(msg){
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(()=> el.textContent = '', 2000);
+}
+
+function applyTheme(){
+  const t = content.theme || DEFAULT_THEME;
+  document.documentElement.style.setProperty('--accent', t.accent);
+  document.documentElement.style.setProperty('--accent-soft', t.accent + '22');
+  document.documentElement.style.setProperty('--paper', t.bg);
+  document.documentElement.style.setProperty('--ink', t.ink);
+  document.getElementById('colorAccent').value = t.accent;
+  document.getElementById('colorBg').value = t.bg;
+  document.getElementById('colorInk').value = t.ink;
+}
+
+function allItems(){
+  const items = [];
+  content.units.forEach(u => SECTIONS.forEach(s => ((u.sections[s.key]||{}).items||[]).forEach(it => items.push(it))));
+  return items;
+}
+
+async function hashPin(pin){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('checklist-salt:' + pin));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function fileToDataUrl(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+function render(){
+  const items = allItems();
+  const total = items.length;
+  const done = items.filter(it => progress[it.id]).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('overallText').textContent =
+    total ? `${done} of ${total} items revised (${pct}%)` : 'No checklist items yet — switch to edit mode to add some.';
+  document.getElementById('overallBar').style.width = pct + '%';
+
+  const banner = document.getElementById('bannerImg');
+  if(content.banner){ banner.src = content.banner; banner.classList.add('show'); }
+  else banner.classList.remove('show');
+
+  document.getElementById('subtitleText').textContent = content.subtitle;
+  document.getElementById('subtitleEdit').value = content.subtitle;
+
+  renderExamLinks();
+
+  const unitsEl = document.getElementById('units');
+  unitsEl.innerHTML = '';
+  content.units.forEach(unit => unitsEl.appendChild(renderUnit(unit)));
+
+  document.getElementById('addUnitBtn').style.display = editing ? 'inline-block' : 'none';
+  document.getElementById('addLinkBtn').style.display = editing ? 'inline-block' : 'none';
+  document.body.classList.toggle('editing', editing);
+}
+
+function renderExamLinks(){
+  const wrap = document.getElementById('examLinks');
+  wrap.innerHTML = '';
+  content.examLinks.forEach(link => {
+    if(!editing){
+      if(!link.url){
+        const span = document.createElement('span');
+        span.className = 'exam-link';
+        span.style.opacity = '.6';
+        span.textContent = link.label + ' (link coming soon)';
+        wrap.appendChild(span);
+      } else {
+        const a = document.createElement('a');
+        a.className = 'exam-link';
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.innerHTML = `${escapeHtml(link.label)} <span class="arrow">↗</span>`;
+        wrap.appendChild(a);
+      }
+    } else {
+      const box = document.createElement('div');
+      box.className = 'exam-link-edit';
+      box.innerHTML = `
+        <input class="label-in" type="text" value="${escapeAttr(link.label)}" placeholder="Button label">
+        <div class="row2">
+          <input class="url-in" type="text" value="${escapeAttr(link.url)}" placeholder="Paste link (https://...)" style="flex:1;">
+          <button class="rm" title="Remove">✕</button>
+        </div>
+      `;
+      const labelIn = box.querySelector('.label-in');
+      const urlIn = box.querySelector('.url-in');
+      labelIn.addEventListener('change', () => { link.label = labelIn.value.trim() || link.label; saveContent(); });
+      urlIn.addEventListener('change', () => { link.url = urlIn.value.trim(); saveContent(); });
+      box.querySelector('.rm').addEventListener('click', () => {
+        content.examLinks = content.examLinks.filter(l => l.id !== link.id);
+        saveContent(); render();
+      });
+      wrap.appendChild(box);
+    }
+  });
+}
+
+function buildImageRow(target, sizeLimitMB, keepOpenUnitId){
+  const row = document.createElement('div');
+  row.className = 'image-row';
+  row.innerHTML = `
+    <label class="file-btn">Upload image (small only)<input type="file" accept="image/*" class="img-file"></label>
+    <button class="img-url-btn">Use image link (recommended)</button>
+    ${target.image ? '<button class="img-rm-btn danger-ghost">Remove image</button>' : ''}
+  `;
+  row.querySelector('.img-file').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    if(!f) return;
+    if(f.size > sizeLimitMB*1024*1024){ alert(`Please use an image under ${sizeLimitMB}MB.`); return; }
+    target.image = await fileToDataUrl(f);
+    saveContent(); render(); if(keepOpenUnitId) openUnits.add(keepOpenUnitId);
+  });
+  row.querySelector('.img-url-btn').addEventListener('click', () => {
+    const url = prompt('Paste an image URL:', target.image && target.image.startsWith('http') ? target.image : '');
+    if(url !== null){ target.image = url.trim(); saveContent(); render(); if(keepOpenUnitId) openUnits.add(keepOpenUnitId); }
+  });
+  const rmBtn = row.querySelector('.img-rm-btn');
+  if(rmBtn) rmBtn.addEventListener('click', () => { target.image=''; saveContent(); render(); if(keepOpenUnitId) openUnits.add(keepOpenUnitId); });
+  return row;
+}
+
+function renderUnit(unit){
+  const uItems = SECTIONS.flatMap(s => (unit.sections[s.key]||{}).items||[]);
+  const uTotal = uItems.length;
+  const uDone = uItems.filter(it => progress[it.id]).length;
+  const complete = uTotal>0 && uDone===uTotal;
+
+  const div = document.createElement('div');
+  div.className = 'unit' + (openUnits.has(unit.id) ? ' open' : '');
+
+  const head = document.createElement('div');
+  head.className = 'unit-head';
+  head.innerHTML = `
+    ${unit.image ? `<img class="unit-thumb show" src="${unit.image}">` : `<div class="seal ${complete?'complete':''}">${complete ? '✓' : (uTotal? uDone+'/'+uTotal : '–')}</div>`}
+    <div class="unit-title">
+      <div class="name"></div>
+      <input class="edit-unit-name" value="${escapeAttr(unit.name)}">
+      <div class="meta">${uTotal} item${uTotal===1?'':'s'} across reading, vocabulary, grammar</div>
+    </div>
+    <div class="chevron">▶</div>
+  `;
+  head.querySelector('.name').textContent = unit.name;
+  head.addEventListener('click', (e) => {
+    if(e.target.closest('.edit-unit-name')) return;
+    if(openUnits.has(unit.id)) openUnits.delete(unit.id); else openUnits.add(unit.id);
+    render();
+  });
+  const nameInput = head.querySelector('.edit-unit-name');
+  nameInput.addEventListener('click', e => e.stopPropagation());
+  nameInput.addEventListener('change', () => {
+    unit.name = nameInput.value.trim() || unit.name;
+    saveContent();
+    render();
+  });
+  div.appendChild(head);
+
+  const body = document.createElement('div');
+  body.className = 'unit-body';
+
+  const imgRow = buildImageRow(unit, 0.2, unit.id);
+  body.appendChild(imgRow);
+
+  SECTIONS.forEach(s => body.appendChild(renderSection(unit, s)));
+  body.appendChild(renderFilesBlock(unit, unit.id, 'this unit'));
+
+  if(editing){
+    const rmUnitBtn = document.createElement('button');
+    rmUnitBtn.textContent = 'Delete this unit';
+    rmUnitBtn.className = 'danger-ghost';
+    rmUnitBtn.style.marginTop = '14px';
+    rmUnitBtn.addEventListener('click', () => {
+      content.units = content.units.filter(u => u.id !== unit.id);
+      saveContent();
+      render();
+    });
+    body.appendChild(rmUnitBtn);
+  }
+
+  div.appendChild(body);
+  return div;
+}
+
+function renderFilesBlock(container, unitId, contextLabel){
+  const wrap = document.createElement('div');
+  wrap.className = 'files-section';
+  const label = document.createElement('div');
+  label.className = 'section-label';
+  label.textContent = 'Files & links';
+  wrap.appendChild(label);
+
+  if(container.files.length === 0 && !editing){
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = 'No files added.';
+    wrap.appendChild(hint);
+  }
+
+  container.files.forEach(f => {
+    if(!editing){
+      const a = document.createElement('a');
+      a.className = 'file-chip';
+      a.href = f.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = f.label || f.url;
+      wrap.appendChild(a);
+    } else {
+      const row = document.createElement('div');
+      row.className = 'file-edit-row';
+      row.innerHTML = `
+        <input class="label-in" type="text" value="${escapeAttr(f.label)}" placeholder="File name">
+        <input class="url-in" type="text" value="${escapeAttr(f.url)}" placeholder="Link (https://...)">
+        <button class="rm">✕</button>
+      `;
+      row.querySelector('.label-in').addEventListener('change', e => { f.label = e.target.value.trim(); saveContent(); });
+      row.querySelector('.url-in').addEventListener('change', e => { f.url = e.target.value.trim(); saveContent(); });
+      row.querySelector('.rm').addEventListener('click', () => {
+        container.files = container.files.filter(x => x.id !== f.id);
+        saveContent(); render(); openUnits.add(unitId);
+      });
+      wrap.appendChild(row);
+    }
+  });
+
+  if(editing){
+    const addRow = document.createElement('div');
+    addRow.className = 'file-add-row';
+    addRow.innerHTML = `
+      <input type="text" class="new-label" placeholder="File name, e.g. ${contextLabel} worksheet">
+      <input type="text" class="new-url" placeholder="Paste link (https://...)" style="min-width:200px;flex:1;">
+      <button>Add file</button>
+    `;
+    const nl = addRow.querySelector('.new-label');
+    const nu = addRow.querySelector('.new-url');
+    addRow.querySelector('button').addEventListener('click', () => {
+      if(!nu.value.trim()) return;
+      container.files.push({id: uid(), label: nl.value.trim() || nu.value.trim(), url: nu.value.trim()});
+      saveContent(); render(); openUnits.add(unitId);
+    });
+    wrap.appendChild(addRow);
+  }
+  return wrap;
+}
+
+function renderSection(unit, sectionDef){
+  const sec = unit.sections[sectionDef.key] || (unit.sections[sectionDef.key] = mkSection());
+  const items = sec.items;
+  const wrap = document.createElement('div');
+  wrap.className = 'section';
+  wrap.innerHTML = `<div class="section-label">${sectionDef.label} <span class="count">${items.filter(i=>progress[i.id]).length}/${items.length}</span></div>`;
+
+  if(sec.image){
+    const img = document.createElement('img');
+    img.className = 'section-image show';
+    img.src = sec.image;
+    wrap.appendChild(img);
+  }
+
+  if(editing){
+    wrap.appendChild(buildImageRow(sec, 0.2, unit.id));
+  }
+
+  if(items.length === 0 && !editing){
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = 'Nothing added yet.';
+    wrap.appendChild(hint);
+  }
+
+  items.forEach(item => wrap.appendChild(renderItem(unit, sectionDef, item)));
+
+  if(editing){
+    const addRow = document.createElement('div');
+    addRow.className = 'add-row';
+    addRow.innerHTML = `<input type="text" placeholder="Add a ${sectionDef.label.toLowerCase()} topic, e.g. Chapter 4 vocabulary list">
+      <button>Add</button>`;
+    const input = addRow.querySelector('input');
+    const btn = addRow.querySelector('button');
+    const submit = () => {
+      const text = input.value.trim();
+      if(!text) return;
+      items.push({id: uid(), text});
+      input.value = '';
+      saveContent();
+      render();
+      openUnits.add(unit.id);
+    };
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if(e.key==='Enter') submit(); });
+    wrap.appendChild(addRow);
+  }
+
+  wrap.appendChild(renderFilesBlock(sec, unit.id, sectionDef.label.toLowerCase()));
+
+  return wrap;
+}
+
+function renderItem(unit, sectionDef, item){
+  const row = document.createElement('div');
+  row.className = 'item' + (progress[item.id] ? ' checked' : '');
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = !!progress[item.id];
+  cb.id = 'cb-' + item.id;
+  cb.addEventListener('change', () => {
+    progress[item.id] = cb.checked;
+    saveProgress();
+    render();
+    openUnits.add(unit.id);
+  });
+
+  const label = document.createElement('label');
+  label.setAttribute('for', cb.id);
+  label.textContent = item.text;
+
+  const editInput = document.createElement('input');
+  editInput.className = 'edit-text';
+  editInput.value = item.text;
+  editInput.addEventListener('change', () => {
+    item.text = editInput.value.trim() || item.text;
+    saveContent();
+  });
+
+  const rm = document.createElement('button');
+  rm.className = 'rm';
+  rm.textContent = '✕';
+  rm.title = 'Remove item';
+  rm.addEventListener('click', () => {
+    const sec = unit.sections[sectionDef.key];
+    sec.items = sec.items.filter(i => i.id !== item.id);
+    saveContent();
+    render();
+    openUnits.add(unit.id);
+  });
+
+  row.appendChild(cb);
+  row.appendChild(label);
+  row.appendChild(editInput);
+  row.appendChild(rm);
+  return row;
+}
+
+function escapeAttr(s){
+  return String(s || '').replace(/"/g,'&quot;');
+}
+function escapeHtml(s){
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function enterEditMode(){
+  editing = true;
+  document.getElementById('toggleEdit').textContent = 'Done editing';
+  document.getElementById('changePinBtn').style.display = 'inline-block';
+  content.units.forEach(u => openUnits.add(u.id));
+  render();
+}
+
+document.getElementById('toggleEdit').addEventListener('click', async () => {
+  if(editing){
+    editing = false;
+    document.getElementById('toggleEdit').textContent = 'Edit content (teacher)';
+    document.getElementById('changePinBtn').style.display = 'none';
+    render();
+    return;
+  }
+
+  if(!content.pinHash){
+    const p1 = prompt('Set a PIN to protect editing (share this only with other teachers):');
+    if(p1 === null || !p1.trim()) return;
+    const p2 = prompt('Enter the PIN again to confirm:');
+    if(p2 === null) return;
+    if(p1.trim() !== p2.trim()){ alert("PINs didn't match. Try again."); return; }
+    content.pinHash = await hashPin(p1.trim());
+    await saveContent();
+    enterEditMode();
+    return;
+  }
+
+  const attempt = prompt('Enter the teacher PIN to edit this checklist:');
+  if(attempt === null) return;
+  const attemptHash = await hashPin(attempt.trim());
+  if(attemptHash !== content.pinHash){ alert('Incorrect PIN.'); return; }
+  enterEditMode();
+});
+
+document.getElementById('changePinBtn').addEventListener('click', async () => {
+  const current = prompt('Enter the current PIN to confirm:');
+  if(current === null) return;
+  const currentHash = await hashPin(current.trim());
+  if(currentHash !== content.pinHash){ alert('Incorrect PIN.'); return; }
+  const np1 = prompt('Enter a new PIN (leave blank to remove the PIN lock):');
+  if(np1 === null) return;
+  if(!np1.trim()){
+    if(confirm('Remove the PIN lock? Anyone will be able to edit without a PIN.')){
+      content.pinHash = '';
+      await saveContent();
+      flashStatus('PIN lock removed');
+    }
+    return;
+  }
+  const np2 = prompt('Enter the new PIN again to confirm:');
+  if(np2 === null) return;
+  if(np1.trim() !== np2.trim()){ alert("PINs didn't match."); return; }
+  content.pinHash = await hashPin(np1.trim());
+  await saveContent();
+  flashStatus('PIN updated');
+});
+
+document.getElementById('resetProgress').addEventListener('click', () => {
+  if(!confirm('Clear all your ticked items? This cannot be undone.')) return;
+  progress = {};
+  saveProgress();
+  render();
+});
+
+document.getElementById('addUnitBtn').addEventListener('click', () => {
+  const u = mkUnit('New unit');
+  content.units.push(u);
+  openUnits.add(u.id);
+  saveContent();
+  render();
+});
+
+document.getElementById('addLinkBtn').addEventListener('click', () => {
+  content.examLinks.push({id: uid(), label: 'New link', url: ''});
+  saveContent();
+  render();
+});
+
+document.getElementById('subtitleEdit').addEventListener('change', (e) => {
+  content.subtitle = e.target.value.trim() || content.subtitle;
+  saveContent();
+  render();
+});
+
+document.getElementById('bannerFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if(!f) return;
+  if(f.size > 0.3*1024*1024){ alert('Please use an image under 300KB — or use "Use image link" instead for larger images.'); return; }
+  content.banner = await fileToDataUrl(f);
+  saveContent();
+  render();
+});
+document.getElementById('bannerUrlBtn').addEventListener('click', () => {
+  const url = prompt('Paste an image URL for the banner:', content.banner && content.banner.startsWith('http') ? content.banner : '');
+  if(url !== null){ content.banner = url.trim(); saveContent(); render(); }
+});
+document.getElementById('bannerRemoveBtn').addEventListener('click', () => {
+  content.banner = '';
+  saveContent();
+  render();
+});
+
+['colorAccent','colorBg','colorInk'].forEach(id => {
+  document.getElementById(id).addEventListener('input', () => {
+    content.theme.accent = document.getElementById('colorAccent').value;
+    content.theme.bg = document.getElementById('colorBg').value;
+    content.theme.ink = document.getElementById('colorInk').value;
+    applyTheme();
+  });
+  document.getElementById(id).addEventListener('change', () => saveContent());
+});
+document.getElementById('resetTheme').addEventListener('click', () => {
+  content.theme = {...DEFAULT_THEME};
+  applyTheme();
+  saveContent();
+});
+
+loadAll();
+</script>
+</body>
+</html>
