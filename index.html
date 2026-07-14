@@ -171,11 +171,16 @@
   .image-row input[type=file]{display:none;}
   .image-row button{font-size:12px;padding:7px 12px;}
 
-  .section-image{
-    width:100%;max-height:140px;object-fit:cover;border-radius:10px;
-    margin:2px 0 10px;border:1px solid var(--line);display:none;
+  .unit-description{
+    font-size:14px;color:var(--ink-soft);line-height:1.55;margin:2px 0 16px;
   }
-  .section-image.show{display:block;}
+  .unit-description-edit{
+    display:none;width:100%;font-family:inherit;font-size:14px;color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+    background:var(--paper);resize:vertical;min-height:60px;margin:2px 0 16px;
+  }
+  body.editing .unit-description-edit{display:block;}
+  body.editing .unit-description{display:none;}
 
   .section{margin-top:14px;}
   .section:first-child{margin-top:4px;}
@@ -293,7 +298,7 @@
   <header>
     <p class="eyebrow">Midsemester exam prep</p>
     <h1>Revision checklist</h1>
-    <p class="subtitle" id="subtitleText">Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.</p>
+    <p class="subtitle" id="subtitleText">Work through each unit's checklist. Tick off what you've revised — your progress is saved automatically.</p>
     <textarea class="subtitle-edit" id="subtitleEdit"></textarea>
     <div class="header-tools">
       <label class="file-btn">Upload banner image<input type="file" id="bannerFile" accept="image/*"></label>
@@ -388,7 +393,7 @@ function defaultContent(){
     theme: {...DEFAULT_THEME},
     banner: '',
     pinHash: '',
-    subtitle: "Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.",
+    subtitle: "Work through each unit's checklist. Tick off what you've revised — your progress is saved automatically.",
     examLinks: [
       {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษหลัก', url:''},
       {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษอ่านเขียน', url:''}
@@ -402,38 +407,33 @@ function defaultContent(){
   };
 }
 function mkUnit(name){
-  const u = {id: uid(), name, image:'', files:[], sections:{}};
-  SECTIONS.forEach(s => u.sections[s.key] = {items:[], image:'', files:[]});
-  return u;
-}
-function mkSection(){
-  return {items:[], image:'', files:[]};
+  return {id: uid(), name, image:'', description:'', items:[], files:[]};
 }
 
 function migrate(c){
   if(!c.theme) c.theme = {...DEFAULT_THEME};
   if(c.banner === undefined) c.banner = '';
   if(c.pinHash === undefined) c.pinHash = '';
-  if(c.subtitle === undefined) c.subtitle = "Work through reading, vocabulary and grammar for each unit. Tick off what you've revised — your progress is saved automatically.";
+  if(c.subtitle === undefined) c.subtitle = "Work through each unit's checklist. Tick off what you've revised — your progress is saved automatically.";
   if(!c.examLinks) c.examLinks = [
     {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษหลัก', url:''},
     {id: uid(), label:'แนวข้อสอบวิชาภาษาอังกฤษอ่านเขียน', url:''}
   ];
   (c.units||[]).forEach(u => {
     if(u.image === undefined) u.image = '';
+    if(u.description === undefined) u.description = '';
     if(!u.files) u.files = [];
-    SECTIONS.forEach(s => {
-      const sec = u.sections[s.key];
-      if(Array.isArray(sec)){
-        u.sections[s.key] = {items: sec, image:'', files:[]};
-      } else if(!sec){
-        u.sections[s.key] = mkSection();
-      } else {
-        if(!Array.isArray(sec.items)) sec.items = [];
-        if(sec.image === undefined) sec.image = '';
-        if(!sec.files) sec.files = [];
-      }
-    });
+    if(!Array.isArray(u.items)) u.items = [];
+    if(u.sections){
+      SECTIONS.forEach(s => {
+        const sec = u.sections[s.key];
+        if(!sec) return;
+        const secItems = Array.isArray(sec) ? sec : (sec.items || []);
+        u.items.push(...secItems);
+        if(!Array.isArray(sec) && sec.files) u.files.push(...sec.files);
+      });
+      delete u.sections;
+    }
   });
   return c;
 }
@@ -489,7 +489,7 @@ function applyTheme(){
 
 function allItems(){
   const items = [];
-  content.units.forEach(u => SECTIONS.forEach(s => ((u.sections[s.key]||{}).items||[]).forEach(it => items.push(it))));
+  content.units.forEach(u => (u.items||[]).forEach(it => items.push(it)));
   return items;
 }
 
@@ -602,7 +602,7 @@ function buildImageRow(target, sizeLimitMB, keepOpenUnitId){
 }
 
 function renderUnit(unit){
-  const uItems = SECTIONS.flatMap(s => (unit.sections[s.key]||{}).items||[]);
+  const uItems = unit.items;
   const uTotal = uItems.length;
   const uDone = uItems.filter(it => progress[it.id]).length;
   const complete = uTotal>0 && uDone===uTotal;
@@ -617,7 +617,7 @@ function renderUnit(unit){
     <div class="unit-title">
       <div class="name"></div>
       <input class="edit-unit-name" value="${escapeAttr(unit.name)}">
-      <div class="meta">${uTotal} item${uTotal===1?'':'s'} across reading, vocabulary, grammar</div>
+      <div class="meta">${uTotal} item${uTotal===1?'':'s'} in checklist</div>
     </div>
     <div class="chevron">▶</div>
   `;
@@ -639,10 +639,70 @@ function renderUnit(unit){
   const body = document.createElement('div');
   body.className = 'unit-body';
 
-  const imgRow = buildImageRow(unit, 0.2, unit.id);
-  body.appendChild(imgRow);
+  body.appendChild(buildImageRow(unit, 0.2, unit.id));
 
-  SECTIONS.forEach(s => body.appendChild(renderSection(unit, s)));
+  // Description
+  if(unit.description || editing){
+    const descLabel = document.createElement('div');
+    descLabel.className = 'section-label';
+    descLabel.textContent = 'Description';
+    body.appendChild(descLabel);
+  }
+  if(!editing){
+    if(unit.description){
+      const p = document.createElement('p');
+      p.className = 'unit-description';
+      p.textContent = unit.description;
+      body.appendChild(p);
+    }
+  } else {
+    const ta = document.createElement('textarea');
+    ta.className = 'unit-description-edit';
+    ta.placeholder = 'Write a short description for this unit (what to focus on, key pages, etc.)';
+    ta.value = unit.description;
+    ta.addEventListener('change', () => {
+      unit.description = ta.value.trim();
+      saveContent();
+    });
+    body.appendChild(ta);
+  }
+
+  // Checklist
+  const checklistLabel = document.createElement('div');
+  checklistLabel.className = 'section-label';
+  checklistLabel.innerHTML = `Checklist <span class="count">${uDone}/${uTotal}</span>`;
+  body.appendChild(checklistLabel);
+
+  if(uItems.length === 0 && !editing){
+    const hint = document.createElement('div');
+    hint.className = 'empty-hint';
+    hint.textContent = 'Nothing added yet.';
+    body.appendChild(hint);
+  }
+
+  uItems.forEach(item => body.appendChild(renderItem(unit, item)));
+
+  if(editing){
+    const addRow = document.createElement('div');
+    addRow.className = 'add-row';
+    addRow.innerHTML = `<input type="text" placeholder="Add a checklist item, e.g. Chapter 4 vocabulary list">
+      <button>Add</button>`;
+    const input = addRow.querySelector('input');
+    const btn = addRow.querySelector('button');
+    const submit = () => {
+      const text = input.value.trim();
+      if(!text) return;
+      unit.items.push({id: uid(), text});
+      input.value = '';
+      saveContent();
+      render();
+      openUnits.add(unit.id);
+    };
+    btn.addEventListener('click', submit);
+    input.addEventListener('keydown', e => { if(e.key==='Enter') submit(); });
+    body.appendChild(addRow);
+  }
+
   body.appendChild(renderFilesBlock(unit, unit.id, 'this unit'));
 
   if(editing){
@@ -722,60 +782,7 @@ function renderFilesBlock(container, unitId, contextLabel){
   return wrap;
 }
 
-function renderSection(unit, sectionDef){
-  const sec = unit.sections[sectionDef.key] || (unit.sections[sectionDef.key] = mkSection());
-  const items = sec.items;
-  const wrap = document.createElement('div');
-  wrap.className = 'section';
-  wrap.innerHTML = `<div class="section-label">${sectionDef.label} <span class="count">${items.filter(i=>progress[i.id]).length}/${items.length}</span></div>`;
-
-  if(sec.image){
-    const img = document.createElement('img');
-    img.className = 'section-image show';
-    img.src = sec.image;
-    wrap.appendChild(img);
-  }
-
-  if(editing){
-    wrap.appendChild(buildImageRow(sec, 0.2, unit.id));
-  }
-
-  if(items.length === 0 && !editing){
-    const hint = document.createElement('div');
-    hint.className = 'empty-hint';
-    hint.textContent = 'Nothing added yet.';
-    wrap.appendChild(hint);
-  }
-
-  items.forEach(item => wrap.appendChild(renderItem(unit, sectionDef, item)));
-
-  if(editing){
-    const addRow = document.createElement('div');
-    addRow.className = 'add-row';
-    addRow.innerHTML = `<input type="text" placeholder="Add a ${sectionDef.label.toLowerCase()} topic, e.g. Chapter 4 vocabulary list">
-      <button>Add</button>`;
-    const input = addRow.querySelector('input');
-    const btn = addRow.querySelector('button');
-    const submit = () => {
-      const text = input.value.trim();
-      if(!text) return;
-      items.push({id: uid(), text});
-      input.value = '';
-      saveContent();
-      render();
-      openUnits.add(unit.id);
-    };
-    btn.addEventListener('click', submit);
-    input.addEventListener('keydown', e => { if(e.key==='Enter') submit(); });
-    wrap.appendChild(addRow);
-  }
-
-  wrap.appendChild(renderFilesBlock(sec, unit.id, sectionDef.label.toLowerCase()));
-
-  return wrap;
-}
-
-function renderItem(unit, sectionDef, item){
+function renderItem(unit, item){
   const row = document.createElement('div');
   row.className = 'item' + (progress[item.id] ? ' checked' : '');
 
@@ -807,8 +814,7 @@ function renderItem(unit, sectionDef, item){
   rm.textContent = '✕';
   rm.title = 'Remove item';
   rm.addEventListener('click', () => {
-    const sec = unit.sections[sectionDef.key];
-    sec.items = sec.items.filter(i => i.id !== item.id);
+    unit.items = unit.items.filter(i => i.id !== item.id);
     saveContent();
     render();
     openUnits.add(unit.id);
